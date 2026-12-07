@@ -9,10 +9,10 @@ Run it WITHOUT `-I` so it can see user-site Python packages (pip install --user)
 it never touches a sample, so isolation isn't needed here.
 
 Usage:
-    python check_tools.py                 # full report, grouped by task
-    python check_tools.py --task android  # only the tools for one task
-    python check_tools.py --json          # machine-readable
-    python check_tools.py --have          # just the names that are present
+    python3 check_tools.py                 # full report, grouped by task
+    python3 check_tools.py --task android  # only the tools for one task
+    python3 check_tools.py --json          # machine-readable
+    python3 check_tools.py --have          # just the names that are present
 
 Tasks: triage, native, debug, android, ios, dotnet, java, js, wasm, dynamic,
        network, firmware, emulation, diffing, malware
@@ -150,6 +150,56 @@ TOOLS = {
     "diec":      ("malware: packer/compiler identification (Detect It Easy)", "github.com/horsicq/Detect-It-Easy releases"),
     "olevba":    ("malware: Office macro extraction (oletools)", "pip install oletools"),
 }
+
+# Windows install hints, where the default one is a Linux/macOS package command.
+_BINUTILS_WIN = "MSYS2 binutils (winget install MSYS2.MSYS2, then pacman -S binutils) or WSL"
+_WABT_WIN = "github.com/WebAssembly/wabt releases (Windows build)"
+_WIRESHARK_WIN = "winget install WiresharkFoundation.Wireshark, then add its folder to PATH"
+WIN_HINTS = {
+    "file":      "ships with Git for Windows (run from Git Bash)",
+    "xxd":       "ships with Git for Windows (run from Git Bash)",
+    "strings":   "winget install Microsoft.Sysinternals.Strings",
+    "rizin":     "winget install Rizin.Rizin",
+    "r2":        "github.com/radareorg/radare2 releases (Windows zip)",
+    "cutter":    "winget install Rizin.Cutter",
+    "objdump":   _BINUTILS_WIN,
+    "readelf":   _BINUTILS_WIN,
+    "nm":        _BINUTILS_WIN,
+    "c++filt":   _BINUTILS_WIN,
+    "otool":     "macOS only",
+    "lipo":      "macOS only",
+    "gdb":       "MSYS2 (pacman -S gdb) or WSL",
+    "lldb":      "winget install LLVM.LLVM, then add its bin folder to PATH",
+    "jadx":      "github.com/skylot/jadx releases (unzip, run bin/jadx.bat)",
+    "apktool":   "apktool.org (Windows steps: apktool.bat wrapper + jar)",
+    "adb":       "winget install Google.PlatformTools",
+    "class-dump": "macOS only",
+    "plutil":    "macOS only",
+    "codesign":  "macOS only",
+    "monodis":   "winget install Mono.Mono",
+    "wasm2wat":  _WABT_WIN,
+    "wasm-objdump": _WABT_WIN,
+    "wasm-decompile": _WABT_WIN,
+    "strace":    "Linux only: use WSL",
+    "ltrace":    "Linux only: use WSL",
+    "dtruss":    "macOS only",
+    "wireshark": _WIRESHARK_WIN,
+    "tshark":    _WIRESHARK_WIN,
+    "binwalk":   "use WSL, or cargo install binwalk",
+    "unsquashfs": "use WSL (apt install squashfs-tools); 7-Zip also opens SquashFS",
+    "7z":        "winget install 7zip.7zip, then add its folder to PATH",
+    "qemu-user": "Linux only: use WSL (apt install qemu-user-static)",
+    "qemu-system-arm": "winget install SoftwareFreedomConservancy.QEMU, then add its folder to PATH",
+    "yara":      "winget install VirusTotal.YARA",
+}
+
+
+def install_hint(name, windows=None):
+    """Install hint for a tool: the Windows one on Windows when there is one, else the default."""
+    if windows is None:
+        windows = os.name == "nt"
+    return (WIN_HINTS.get(name) if windows else None) or TOOLS[name][1]
+
 
 TASKS = {
     "triage":    ["file", "xxd", "strings"],
@@ -308,10 +358,9 @@ def main(argv=None) -> int:
             print("  ghidra dir: " + GHIDRA_FOUND)
         for n in shown:
             mark = "OK  " if status.get(n) else "--  "
-            purpose, hint = TOOLS[n][:2]
-            line = "  {}{:<16} {}".format(mark, n, purpose)
+            line = "  {}{:<16} {}".format(mark, n, TOOLS[n][0])
             if not status.get(n):
-                line += "\n        install: {}".format(hint)
+                line += "\n        install: {}".format(install_hint(n))
             print(line)
     if args.verbose:
         print("\n[jdk]  " + ("JDK %d" % jver if jver else "not found"))

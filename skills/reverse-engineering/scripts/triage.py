@@ -19,9 +19,9 @@ One pass that answers "what is this and where do I start?":
 Stdlib only (Python 3.8+). It only reads bytes and never executes the artifact.
 When the artifact lives in an untrusted directory, run with -I:
 
-    python -I triage.py /path/to/sample
-    python -I triage.py /path/to/App.app          # directory mode
-    python -I triage.py sample --json             # machine-readable
+    python3 -I triage.py /path/to/sample
+    python3 -I triage.py /path/to/App.app          # directory mode
+    python3 -I triage.py sample --json             # machine-readable
 """
 from __future__ import annotations
 
@@ -848,7 +848,7 @@ def triage_directory(root: str, r: TriageResult, max_files: int) -> None:
             steps.append(ROUTES["dotnet"])
         elif name == "Apple app bundle":
             steps.append(ROUTES["macho"])
-    steps.append("Triage the top notable files individually: python -I triage.py <dir>/<file>")
+    steps.append("Triage the top notable files individually: python3 -I triage.py <dir>/<file>")
     r.next_steps = list(dict.fromkeys(steps))
 
 

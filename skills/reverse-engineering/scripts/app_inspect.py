@@ -15,7 +15,7 @@ a compact summary:
 
 Stdlib only (Python 3.8+). Reads bytes; never executes anything. Run with -I.
 
-Usage: python -I app_inspect.py <file-or-dir> [--json]
+Usage: python3 -I app_inspect.py <file-or-dir> [--json]
 """
 from __future__ import annotations
 

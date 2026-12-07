@@ -399,6 +399,12 @@ def test_check_tools_discovery():
                 picked = c.ghidra_dir(patterns=[os.path.join(vroot, "ghidra_*")])
             finally:
                 c.shutil.which = real_which
+            check("ct: every Windows hint names a known tool", set(c.WIN_HINTS) <= set(c.TOOLS),
+                  str(sorted(set(c.WIN_HINTS) - set(c.TOOLS))))
+            check("ct: Windows hint used on Windows", "winget" in c.install_hint("strings", windows=True))
+            check("ct: default hint used elsewhere", "binutils" in c.install_hint("strings", windows=False))
+            check("ct: tools without a Windows hint keep the default",
+                  c.install_hint("frida", windows=True) == c.TOOLS["frida"][1])
         finally:
             sys.path.remove(SCRIPTS)
         check("ct: version sort picks 11.10 over 11.9",
@@ -934,6 +940,13 @@ def test_structure():
     spaths = set(re.findall(r"scripts/[\w./\-]+\.py", text))
     smissing = [s for s in spaths if not os.path.isfile(os.path.join(SKILL, s))]
     check("all SKILL.md script paths exist", not smissing, ",".join(smissing))
+
+    # check_tools must see user-site Python libraries, so its command carries no -I;
+    # the scripts that read a sample always do
+    cmds = re.findall(r"^\s*python3 (-I )?\"\$\{CLAUDE_SKILL_DIR\}/scripts/(\w+)\.py", text, re.M)
+    check("SKILL.md runs check_tools without -I", ("", "check_tools") in cmds, str(cmds))
+    check("SKILL.md runs sample-reading scripts with -I",
+          all(flag for flag, name in cmds if name != "check_tools") and len(cmds) >= 4, str(cmds))
 
     # playbooks and scripts named inside the bundled scripts (e.g. triage routes) exist
     dangling = set()

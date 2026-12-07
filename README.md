@@ -198,7 +198,7 @@ SUGGESTED NEXT STEPS
 Run them yourself (on Windows, use `py -3` or `python` instead of `python3`):
 
 ```bash
-python3 -I skills/reverse-engineering/scripts/check_tools.py
+python3 skills/reverse-engineering/scripts/check_tools.py
 python3 -I skills/reverse-engineering/scripts/triage.py path/to/file-or-folder
 python3 -I skills/reverse-engineering/scripts/extract_endpoints.py path/to/decompiled-output
 ```

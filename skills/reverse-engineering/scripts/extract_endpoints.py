@@ -18,7 +18,7 @@ Each hit carries file:line so you can jump straight to it. Files are read as
 text and never executed. Treat results as leads to confirm, not conclusions.
 
 Usage:
-    python extract_endpoints.py <dir-or-file> [--json] [--show-secrets]
+    python3 -I extract_endpoints.py <dir-or-file> [--json] [--show-secrets]
            [--ext .java,.kt,.js] [--all-ext] [--max-bytes N] [--keep-noise]
 """
 from __future__ import annotations

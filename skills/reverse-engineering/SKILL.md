@@ -20,7 +20,7 @@ compatibility: >-
   Works with Claude Code, Claude.ai, Codex, Cursor, Gemini CLI, GitHub Copilot, and
   other Agent Skills clients.
 metadata:
-  version: "2.2.9"
+  version: "2.2.10"
   category: security
 ---
 
@@ -68,9 +68,10 @@ documenting how a check works in a research write-up, defensive detection).
 1. **Know your toolbox.** Run once per session so you plan around what's actually
    installed and get install hints for what's missing:
    ```bash
-   python3 -I "${CLAUDE_SKILL_DIR}/scripts/check_tools.py"
+   python3 "${CLAUDE_SKILL_DIR}/scripts/check_tools.py"
    ```
-   It prints one compact line per task. Once you know the target type, run
+   (No `-I` here: it reads no sample, and `-I` would hide `pip install --user`
+   libraries.) It prints one compact line per task. Once you know the target type, run
    `--task android` (etc.) to get install commands for what's missing there.
    If Ghidra is installed somewhere unusual, add `--ghidra-dir <path>`.
 
