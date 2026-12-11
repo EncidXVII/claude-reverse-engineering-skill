@@ -186,6 +186,18 @@ def test_triage():
         check("crypto: AES S-box with section VA", aes.get("va") == "0x1010" and aes.get("section") == ".text", str(found))
         check("crypto: SHA-256 constants (file offset)", "SHA-256 round constants" in found, str(found))
 
+        # interesting strings: whole paths, Windows ones with single or doubled backslashes (issue #5)
+        blob = b"\x00".join([rb"C:\Windows\System32\kernel32.dll", b"/usr/lib/libc.so.6",
+                             rb"D:\Program Files\App\app.exe", rb"C:\\Users\\dev\\src\\main.rs",
+                             rb"error message:\nfailed again", b"RPATH /usr/lib/a:/usr/local/lib"]) + b"\x00"
+        rc, out = run([triage, write("paths.bin", blob), "--json"])
+        paths = jload(out).get("interesting", {}).get("path", [])
+        for want in (r"C:\Windows\System32\kernel32.dll", "/usr/lib/libc.so.6", r"D:\Program Files\App\app.exe",
+                     r"C:\\Users\\dev\\src\\main.rs", "/usr/lib/a", "/usr/local/lib"):
+            check("strings: path " + want, want in paths, str(paths))
+        check("strings: escaped newline after a colon is not a drive path",
+              not any("failed" in p for p in paths), str(paths))
+
         # dependency extraction: Go build info (1.18+ inline layout) and Rust crate paths
         def uv(n):
             out = b""

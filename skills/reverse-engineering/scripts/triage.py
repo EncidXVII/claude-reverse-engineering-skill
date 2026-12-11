@@ -200,7 +200,13 @@ INTERESTING_PATTERNS = [
     (re.compile(rb"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,}"), "email", b"@"),
     (re.compile(rb"-----BEGIN [A-Z ]+-----"), "pem-key/cert", b"-----BEGIN"),
     (re.compile(rb"(?i)\b(?:password|passwd|secret|api[_-]?key|access[_-]?token)\b|AKIA[0-9A-Z]{16}"), "secret-ish", None),
-    (re.compile(rb"(?:/usr/|/bin/|/etc/|/data/data/|C:\\\\|\\\\Windows\\\\|\\\\Program Files)"), "path", None),
+    # Whole path, not only its prefix. Unix paths end at whitespace; Windows paths may hold
+    # single spaces ("Program Files"). In a raw pattern `\\` is ONE literal backslash, so
+    # this matches C:\Windows as well as the doubled C:\\Windows of escaped source/JSON.
+    # The drive letter must stand alone, so the "e:\n" inside an escaped "message:\n" is not a path.
+    (re.compile(rb"(?:/usr/|/bin/|/etc/|/data/data/)[^\s\"'<>|*?:,;()]*"
+                rb"|(?:(?<![A-Za-z0-9])[A-Za-z]:\\|\\Windows\\|\\Program Files)"
+                rb"(?:[^\n\"'<>|*?]{0,200}[^\s\"'<>|*?.,;:])?"), "path", None),
     (re.compile(rb"(?:GCC: \(|clang version|rustc |go1\.\d+|Microsoft \(R\)|\.NETFramework|\.NETCoreApp|mono)"), "toolchain", None),
     (re.compile(rb"(?:CreateRemoteThread|VirtualAllocEx|WriteProcessMemory|URLDownloadToFile|WinHttpOpen|"
                 rb"InternetOpen|RegSetValueEx|CryptEncrypt|BCryptEncrypt|IsDebuggerPresent|ptrace|dlopen|execve|"
