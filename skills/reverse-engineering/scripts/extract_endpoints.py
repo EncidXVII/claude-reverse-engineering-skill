@@ -43,7 +43,8 @@ HOST_RE = re.compile(r"""(?<![\w.-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+
 STRING_LIT = re.compile(r'''(?<!\\)"((?:[^"\\\n]|\\.){3,})"|(?<!\\)'((?:[^'\\\n]|\\.){3,})'|`([^`\n]{3,})`''')
 
 ANNOTATION_RE = re.compile(r"""@(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s*\(\s*(?:value\s*=\s*)?"([^"]*)\"""")
-HTTP_ANNOT_RE = re.compile(r"""@HTTP\s*\(\s*method\s*=\s*"(\w+)"\s*,\s*path\s*=\s*"([^"]*)\"""")
+# Arguments in any order. [^)@] keeps each lookahead inside its own annotation (and linear).
+HTTP_ANNOT_RE = re.compile(r"""@HTTP\s*\((?=[^)@]*\bmethod\s*=\s*"(\w+)")(?=[^)@]*\bpath\s*=\s*"([^"]*)")""")
 SMALI_ANNOT_RE = re.compile(r"""Lretrofit2?/http/(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|HTTP);""")
 SMALI_VALUE_RE = re.compile(r"""^\s*(?:value|path)\s*=\s*"([^"]*)\"""")
 CLIENT_CALL_RE = re.compile(r"""\.(get|post|put|delete|patch|head)\s*\(\s*["'`]((?:https?://|/)[^"'`\s]*)["'`]""", re.I)
