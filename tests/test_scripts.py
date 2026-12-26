@@ -294,6 +294,19 @@ def test_triage_robustness():
         step = (data.get("next_steps") or [""])[0]
         check("triage: lipo step uses a present slice", "lipo -thin x86_64 " in step, step)
 
+        # directory mode tells the two CAFEBABE formats apart too, and lists both as notable
+        cafe = os.path.join(d, "cafebabe_dir")
+        os.mkdir(cafe)
+        for name, blob in (("uni", fat), ("Main.class", b"\xca\xfe\xba\xbe" + struct.pack(">HH", 0, 65))):
+            with open(os.path.join(cafe, name), "wb") as f:
+                f.write(blob)
+        rc, data = tri(triage, cafe)
+        dd = data.get("directory", {})
+        types = {n.get("path"): n.get("type") for n in dd.get("notable_files", [])}
+        check("triage: directory mode lists universal binaries and Java classes",
+              rc == 0 and types == {"uni": "Mach-O universal (fat) binary", "Main.class": "Java class file"}
+              and dd.get("by_route") == {"macho-fat": 1, "java-class": 1}, str(dd))
+
         fat64 = (b"\xca\xfe\xba\xbf" + struct.pack(">I", 2)
                  + struct.pack(">IIQQII", 0x0100000c, 0, 1 << 33, 64, 14, 0)
                  + struct.pack(">IIQQII", 0x01000007, 8, 1 << 34, 64, 14, 0) + b"\x00" * 64)
