@@ -821,6 +821,10 @@ def triage_directory(root: str, r: TriageResult, max_files: int) -> None:
                 parse_pe(head, tmp)
                 if tmp.format_details.get("dotnet"):
                     label, route = ".NET assembly", "dotnet"
+            elif route == "cafebabe":
+                tmp = TriageResult(path=path)
+                parse_cafebabe(head, tmp)
+                label, route = tmp.file_label, tmp.route_key
             if fn.endswith(".asar"):
                 label, route = "Electron archive (.asar)", "asar"
             counts["text/other" if route == "unknown" else route] += 1
