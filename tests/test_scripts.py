@@ -466,6 +466,9 @@ def test_extract_endpoints():
         with open(os.path.join(d, "Api.java"), "w") as f:
             f.write("package com.example.app;\nimport android.app.Activity;\nimport java.net.URL;\n")
             f.write('@GET("v2/users/{id}/profile")\n')
+            # jadx prints annotation arguments in dex order (sorted by name): hasBody comes first
+            f.write('@HTTP(hasBody = true, method = "DELETE", path = "v2/cart/items")\n')
+            f.write('@HTTP(method = "delete", path = "v2/cart/{id}", hasBody = true)\n')
             f.write('String u = "https://api.example.io/v1/items/{itemId}";\n')
             f.write("OkHttpClient c; // Authorization: Bearer x\n")
             f.write('Cipher.getInstance("AES/CBC/PKCS5Padding");\n')
@@ -484,6 +487,8 @@ def test_extract_endpoints():
         check("finds net_lib OkHttp", "OkHttp" in f["net_lib"])
         check("finds crypto AES", "AES" in f["crypto"])
         check("Retrofit annotation endpoint", "GET v2/users/{id}/profile" in f["endpoint"], str(f["endpoint"]))
+        check("Retrofit @HTTP with hasBody first", "DELETE v2/cart/items" in f["endpoint"], str(f["endpoint"]))
+        check("Retrofit @HTTP with hasBody last", "DELETE v2/cart/{id}" in f["endpoint"], str(f["endpoint"]))
         check("smali Retrofit annotation", "POST auth/v1/login" in f["endpoint"], str(f["endpoint"]))
         check("endpoint deep in a long minified line", "POST /api/v3/orders" in f["endpoint"], str(f["endpoint"]))
         bad = [h for h in f["host"] if h in ("android.app", "java.net", "com.example.app")]
